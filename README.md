@@ -165,7 +165,8 @@ that match the given extension pattern.
   - Available variables:
     - `{{fileName}}`: name of the active file, without ".md" extension.
     - `{{imageNameKey}}`: this variable is read from the markdown file's frontmatter, from the same key `imageNameKey`.
-    - `{{DATE:$FORMAT}}`: use `$FORMAT` to format the current date, `$FORMAT` must be a Moment.js format string, e.g. `{{DATE:YYYY-MM-DD}}`.
+    - `{{DATE_LOCAL:$FORMAT}}` (or `{{DATE:$FORMAT}}`): use `$FORMAT` to format the current date in local time, `$FORMAT` must be a Moment.js format string, e.g. `{{DATE:YYYY-MM-DD}}`.
+    - `{{DATE_UTC:$FORMAT}}`: same as `{{DATE_LOCAL:$FORMAT}}`, but in UTC, e.g. `{{DATE_UTC:YYYYMMDD[T]HHmmss[Z]}}`.
 
   - Examples
 

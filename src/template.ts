@@ -3,6 +3,8 @@ import { uuidV4 } from './rename-core';
 
 export interface TemplateDate {
 	format(pattern: string): string
+	clone(): TemplateDate
+	utc(): TemplateDate
 }
 
 interface TemplateData {
@@ -82,7 +84,11 @@ export const renderTemplate = (tmpl: string, data: TemplateData, frontmatter?: F
 		if (slug) return filenameSlug(data.fileName, slug[1] as 'lower' | 'preserve', slug[2] as 'hyphen' | 'underscore')
 		if (/^(?:fileNameSlug|FileNameSlug):/.test(token)) return match
 		if (token.startsWith('DATETIME:') && token.length > 9) return formatDateTime(token.slice(9), now)
+		// DATE is an alias for DATE_LOCAL.
 		if (token.startsWith('DATE:') && token.length > 5) return now.format(token.slice(5))
+		if (token.startsWith('DATE_LOCAL:') && token.length > 11) return now.format(token.slice(11))
+		// Moment's utc() mutates, and one snapshot is shared by the whole batch.
+		if (token.startsWith('DATE_UTC:') && token.length > 9) return now.clone().utc().format(token.slice(9))
 		if (token.startsWith('frontmatter:') && token.length > 12) {
 			return frontmatter ? String(frontmatter[token.slice(12)] ?? '') : match
 		}

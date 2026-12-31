@@ -785,7 +785,8 @@ Available variables:
 - {{UUID}}: a new UUID per attachment operation; {{HEX}} is the same UUID without hyphens.
 - {{dirName}}: name of the directory which contains the document (the root directory of vault results in an empty variable).
 - {{imageNameKey}}: this variable is read from the markdown file's frontmatter, from the same key "imageNameKey".
-- {{DATE:$FORMAT}}: use "$FORMAT" to format the current date, "$FORMAT" must be a Moment.js format string, e.g. {{DATE:YYYY-MM-DD}}.
+- {{DATE_LOCAL:$FORMAT}} (or {{DATE:$FORMAT}}): use "$FORMAT" to format the current date in local time, "$FORMAT" must be a Moment.js format string, e.g. {{DATE:YYYY-MM-DD}}.
+- {{DATE_UTC:$FORMAT}}: same as {{DATE_LOCAL:$FORMAT}}, but in UTC.
 
 Here are some examples from pattern to image names (repeat in sequence), variables: fileName = "My note", imageNameKey = "foo":
 - {{fileName}}: My note, My note-1, My note-2

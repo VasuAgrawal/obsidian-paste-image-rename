@@ -291,6 +291,24 @@ test('DATE and DATETIME share batch clock and retain filename sanitization', asy
     finally { sdkClock.now = previous; }
 });
 
+test('DATE_LOCAL matches DATE and DATE_UTC converts without mutating the shared clock', () => {
+    const now = require('moment').parseZone('2026-10-15T00:05:06+09:30');
+    const data = {fileName: '', dirName: '', firstHeading: '', imageNameKey: ''};
+    const render = (pattern: string) => renderTemplate(pattern, data, undefined, now);
+    const local = '2026-10-15 00:05:06 +09:30', utc = '2026-10-14 14:35:06 +00:00', format = 'YYYY-MM-DD HH:mm:ss Z';
+    assert.equal(render(`{{DATE_UTC:${format}}}|{{DATE:${format}}}|{{DATE_LOCAL:${format}}}|{{DATETIME:${format}}}|{{DATE_UTC:${format}}}`), [utc, local, local, local, utc].join('|'));
+    assert.equal(now.format(format), local);
+    assert.equal(render('{{DATE_UTC:YYYYMMDD[T]HHmmss[Z]}}'), '20261014T143506Z');
+    for (const literal of ['{{DATE_LOCAL:}}', '{{DATE_UTC:}}', '{{DATE_LOCAL}}', '{{DATE_UTC}}', '{{DATE_OTHER:YYYY}}', '{{date_utc:YYYY}}']) assert.equal(render(literal), literal);
+});
+test('DATE_UTC and DATE share one batch snapshot across images', async () => {
+    const previous = sdkClock.now, now = require('moment').parseZone('2026-10-15T23:59:59-05:00');
+    const f = fixture(['a.png', 'b.png']); f.plugin.settings.imageNamePattern = '{{DATE_UTC:YYYYMMDD_HHmmss}}-{{DATE:YYYYMMDD_HHmmss}}';
+    let calls = 0; sdkClock.now = () => { calls++; return now; };
+    try { await f.plugin.batchRenameAllImages(); assert.equal(calls, 1); assert.deepEqual(f.renamed, ['20261016_045959-20261015_235959.png', '20261016_045959-20261015_235959-1.png']); }
+    finally { sdkClock.now = previous; }
+});
+
 test('DATETIME protects Moment greedy bracket-literal boundaries', () => {
     const moment = require('moment'); const now = moment.utc('2026-10-14T03:04:05Z');
     const data = {fileName: '', dirName: '', firstHeading: '', imageNameKey: ''};
